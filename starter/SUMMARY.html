@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>End-of-Turn Detection Summary</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; color: #333; }
+        h1, h2, h3 { color: #2c3e50; }
+        code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+        .highlight { background-color: #e8f4f8; padding: 15px; border-left: 4px solid #3498db; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>End-of-Turn (EOT) Detection: Final Report</h1>
+
+    <h2>1. The Solution & Results</h2>
+    <p>The goal was to minimize the mean response delay of a voice agent while keeping the false-cutoff rate at or below 5%. The baseline silence-only model achieved a delay of ~1600 ms.</p>
+    <div class="highlight">
+        <strong>Final Result:</strong> Mean response delay reduced to <strong>640 ms</strong> (at 5.0% false cutoffs) with an AUC of <strong>0.970</strong>.
+    </div>
+    <p>This improvement was achieved by replacing the weak baseline features with a robust set of prosodic indicators, strictly adhering to the causality rule (only analyzing audio prior to <code>pause_start</code>). A <code>RandomForestClassifier</code> was utilized to capture the non-linear relationships between these features:</p>
+    <ul>
+        <li><strong>F0 Pitch Dynamics:</strong> Calculated the linear slope and absolute drop of the fundamental frequency over the final voiced segment to detect falling pitch (statements) vs. flat/rising pitch (holds).</li>
+        <li><strong>Energy Decay:</strong> Measured the slope of the frame energy (dB) to detect trailing volume.</li>
+        <li><strong>Syllable Lengthening:</strong> Isolated the final continuous voiced block to measure the duration of the last sound.</li>
+        <li><strong>Context & Tempo:</strong> Integrated absolute pause timing and a zero-crossing rate proxy to gauge speaking speed.</li>
+    </ul>
+
+    <h2>2. Markdown File Summaries</h2>
+    <ul>
+        <li><strong>RUNLOG.md:</strong> Tracks the iterative development process, showing the progression from the 1600ms baseline to a 1252ms Logistic Regression model, and finally to the 640ms Random Forest model.</li>
+        <li><strong>NOTES.md:</strong> Details the specific physical signals the model relies on, identifies current limitations (such as filler words causing false EOT signals), and outlines future improvements like envelope-based syllable detection.</li>
+    </ul>
+
+    <h2>3. Division of Labor (Human vs. AI)</h2>
+    <p>This project was a collaborative effort between human intuition and AI coding speed:</p>
+    <ul>
+        <li><strong>Human Contribution:</strong> Directed the overall architectural strategy, identified the physical/linguistic characteristics of human speech (pitch drops, syllable lengthening) required to beat the baseline, selected the Random Forest model to handle unscaled/non-linear data, and ensured strict adherence to the causality rule.</li>
+        <li><strong>AI Contribution:</strong> Translated the physical concepts into functional <code>numpy</code> array manipulations, generated boilerplate code (like the file I/O for <code>predict.py</code>), handled package imports, and executed syntax debugging.</li>
+    </ul>
+
+</body>
+</html>
